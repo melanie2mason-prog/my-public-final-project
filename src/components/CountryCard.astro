@@ -1,0 +1,23 @@
+---
+export interface Props {
+name: string;
+flag?: string;
+region: string;
+population: number;
+cca3: string;
+}
+
+const { name, flag, region, population, cca3 } = Astro.props;
+---
+
+<a
+  href={`/countries/${cca3.toLowerCase()}`}
+  class="block bg-white rounded-lg shadow-md hover:shadow-xl transition p-4 text-center border border-gray-200"
+>
+  <img src={flag} alt={`${name} flag`} class="w-24 h-16 mx-auto object-cover rounded mb-4" />
+
+  <h2 class="text-xl font-semibold mb-2">{name}</h2>
+  <p class="text-gray-700"><strong>Region:</strong> {region}</p>
+  <p class="text-gray-700"><strong>Population:</strong> {population.toLocaleString()}</p>
+</a>
+

@@ -1,0 +1,131 @@
+---
+import Layout from "../layouts/layout.astro";
+---
+
+<Layout title="Flag Quiz">
+  <section class="container mx-auto px-4 py-10">
+    <h1 class="text-4xl md:text-5xl font-extrabold text-gray-900 tracking-tight drop-shadow-lg text-center mb-8">Country Flag Quiz</h1>
+    <p class=" text-center text-xl text-gray-700 leading-relaxed mb-8"> Select the country in which the flag represents.</p>
+
+    <div id="quiz-root" class="max-w-xl mx-auto text-center">
+      <p class="text-gray-600">Loading quiz...</p>
+    </div>
+  </section>
+
+<script>
+  type Country = {
+    name: { common: string };
+    flags: { png: string };
+  };
+
+  type Question = {
+    flag: string;
+    answer: string;
+    choices: string[];
+  };
+
+  async function fetchCountries(): Promise<Country[]> {
+    const res = await fetch(
+      "https://restcountries.com/v3.1/all?fields=name,flags,cca3"
+    );
+    return await res.json();
+  }
+
+  const rand = (n: number) => Math.floor(Math.random() * n);
+
+  function buildQuiz(countries: Country[]): Question[] {
+    const questions: Question[] = [];
+
+    for (let i = 0; i < 10; i++) {
+      const correct = countries[rand(countries.length)];
+
+      let choices = [correct];
+      while (choices.length < 3) {
+        const pick = countries[rand(countries.length)];
+        if (!choices.includes(pick)) choices.push(pick);
+      }
+
+      questions.push({
+        flag: correct.flags.png,
+        answer: correct.name.common,
+        choices: choices
+          .map((c) => c.name.common)
+          .sort(() => Math.random() - 0.5),
+      });
+    }
+
+    return questions;
+  }
+
+  function startQuiz(questions: Question[]) {
+    let index = 0;
+    let score = 0;
+
+    const root = document.getElementById("quiz-root") as HTMLDivElement;
+    if (!root) return;
+
+    function renderQuestion() {
+      const q = questions[index];
+
+      root.innerHTML = `
+        <img src="${q.flag}" class="w-64 mx-auto rounded shadow mb-6" />
+
+        <h2 class="text-2xl font-semibold mb-4">
+          Question ${index + 1} of ${questions.length}
+        </h2>
+
+        <div class="flex flex-col gap-4">
+          ${q.choices
+            .map(
+              (choice) => `
+            <button
+              class="choice bg-white px-6 py-3 rounded shadow hover:bg-gray-100 transition"
+              data-choice="${choice}"
+            >
+              ${choice}
+            </button>`
+            )
+            .join("")}
+        </div>
+      `;
+
+      document
+        .querySelectorAll<HTMLButtonElement>(".choice")
+        .forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const chosen = btn.dataset.choice;
+            if (chosen === q.answer) score++;
+
+            index++;
+            index < questions.length ? renderQuestion() : renderResults();
+          });
+        });
+    }
+
+    function renderResults() {
+      root.innerHTML = `
+        <h2 class="text-3xl font-bold mb-4">Quiz Complete!</h2>
+        <p class="text-xl mb-6">Your Score: ${score} / ${questions.length}</p>
+        <button
+          id="retry"
+          class="bg-blue-600 text-white px-8 py-3 rounded shadow hover:bg-blue-700 transition"
+        >
+          Try Again
+        </button>
+      `;
+
+      const retryBtn = document.getElementById("retry") as HTMLButtonElement | null;
+      retryBtn?.addEventListener("click", () => location.reload());
+    }
+
+    renderQuestion();
+  }
+
+  (async () => {
+    const countries = await fetchCountries();
+    const quiz = buildQuiz(countries);
+    startQuiz(quiz);
+  })();
+</script>
+
+</Layout>

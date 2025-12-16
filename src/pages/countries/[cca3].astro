@@ -1,0 +1,106 @@
+---
+import Layout from "../../layouts/layout.astro";
+
+export async function getStaticPaths() {
+  const res = await fetch("https://restcountries.com/v3.1/all?fields=cca3");
+  const data: { cca3: string }[] = await res.json();
+
+  return data.map((country) => ({
+    params: { cca3: country.cca3.toLowerCase() },
+  }));
+}
+
+const { cca3 } = Astro.params as { cca3: string };
+const code = cca3.toUpperCase();
+
+// Fetching for country details
+const res = await fetch(
+  `https://restcountries.com/v3.1/alpha/${code}`
+);
+const data: any[] = await res.json();
+if (!data || !Array.isArray(data) || data.length === 0) {
+  throw new Error(`Country not found: ${code}`);
+}
+
+const country = data[0];
+
+// Fetching country list for prev/next navigation
+const listRes = await fetch("https://restcountries.com/v3.1/all?fields=cca3");
+const listData: { cca3:string} [] = await listRes.json();
+const codes = listData.map((c) => c.cca3.toLowerCase());
+const currentIndex = codes.indexOf(cca3.toLowerCase());
+const prevCode = 
+  currentIndex > 0 ? codes[currentIndex - 1]:null;
+const nextCode =
+  currentIndex < codes.length - 1 ? codes[currentIndex + 1]:null;
+
+// Extracting currencies and languages
+const currencies = country.currencies
+  ? Object.values(country.currencies as Record<string, { name: string; symbol: string }>)
+      .map((c) => c.name)
+      .join(", ")
+  : "N/A";
+const languages = country.languages
+  ? Object.values(country.languages as Record<string, string>).join(", ")
+  : "N/A";
+---
+
+<Layout title={country.name.common}>
+  <section class="container mx-auto px-4 py-8">
+
+<!--back to full page -->
+    <a href="/countries" class="inline-flex items-center bg-white px-6 py-2 rounded shadow hover:bg-gray-100 transition mb-10">
+      ← Back
+    </a>
+
+<!--country details -->
+    <div class="flex flex-col md:flex-row gap-12 items-start">
+      
+      <img 
+        src={country.flags?.png} 
+        alt={`${country.name.common} flag`} 
+        class="w-full md:w-1/2 rounded shadow"
+      />
+
+      <div class="md:w-1/2">
+        <h1 class="text-4xl font-bold mb-6">{country.name.common}</h1>
+
+        <p><strong>Official Name:</strong> {country.name.official}</p>
+        <p><strong>Population:</strong> {country.population.toLocaleString()}</p>
+        <p><strong>Region:</strong> {country.region}</p>
+        <p><strong>Sub Region:</strong> {country.subregion}</p>
+        <p><strong>Capital:</strong> {country.capital?.[0] || "N/A"}</p>
+
+        <p class="mt-4"><strong>Currencies:</strong> {currencies}</p>
+        <p><strong>Languages:</strong> {languages}</p>
+
+        <p class="mt-6"><strong>Borders:</strong>
+          {country.borders ? country.borders.join(" ") : "None"}
+        </p>
+      </div>
+    </div>
+
+    <!--navitgation for previous and next country -->
+      <div class="flex items-center gap-6 mt-12 justify-center">
+        {prevCode && (
+          <a
+            href={`/countries/${prevCode}`}
+            class="inline-flex items-center bg-white px-4 py-2 rounded shadow hover:bg-gray-100 transition"
+            aria-label="Previous country"
+          >
+            ← Previous
+          </a>
+        )}
+        {nextCode && (
+          <a
+            href={`/countries/${nextCode}`}
+            class="inline-flex items-center bg-white px-4 py-2 rounded shadow hover:bg-gray-100 transition"
+            aria-label="Next country"
+          >
+            Next →
+          </a>
+        )}
+      </div>
+
+  </section>
+</Layout>

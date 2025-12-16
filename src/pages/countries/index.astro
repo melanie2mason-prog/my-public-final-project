@@ -1,0 +1,35 @@
+---
+import Layout from "../../layouts/layout.astro";
+import CountryCard from "../../components/CountryCard.astro";
+
+type Country = {
+  name: { common: string };
+  flags: { png?: string };
+  region: string;
+  population: number;
+  cca3: string;
+};
+
+const res = await fetch(
+  "https://restcountries.com/v3.1/all?fields=name,flags,region,population,cca3"
+);
+const countries: Country[] = await res.json();
+---
+<Layout title="Explore Countries"> 
+  <h1 class="text-4xl md:text-5xl font-extrabold text-gray-900 tracking-tight drop-shadow-lg text-center mb-10">Explore Countries</h1> 
+
+  <section class="grid gap-8 sm:grid-cols-2 lg:grid-cols-3"> 
+    {countries.filter(c => c?.name?.common && c?.cca3 && c?.flags).map(country => (
+        <CountryCard 
+          name={country.name.common} 
+          flag={country.flags?.png} 
+          region={country.region} 
+          population={country.population} 
+          cca3={country.cca3.toLowerCase()}
+        />
+      ))
+    }
+  </section>
+</Layout>
+
+

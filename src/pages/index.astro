@@ -1,0 +1,68 @@
+---
+import Layout from "../layouts/layout.astro";
+---
+
+<Layout title="Welcome to Country Explorer">
+  
+<header class="reletive bg-[url('/images/flags.jpg')] bg-cover bg-center bg-no-repeat py-30 mb-10">
+</header>
+
+   <h1 class="text-4xl md:text-6xl font-extrabold text-gray-900 tracking-tight drop-shadow-lg text-center">
+        Country Flags Explorer
+      </h1>
+
+   <section class="mx-auto max-w-3xl px-6 py-16 text-center">
+    <p class="text-xl text-gray-700 leading-relaxed mb-8">
+      Welcome to the Country Flags Explorer! Explore countries around the world through their flags, populations, and more!
+    </p>
+
+    <a 
+      href="/countries"
+      class="inline-block bg-blue-600 hover:bg-blue-700 focus-visible:ring-4 focus-visible:ring-blue-300 text-white font-semibold px-10 py-4 rounded-xl shadow-xl transition-transform hover:-translate-y-1"
+    >
+      Explore Countries
+    </a>
+    <a
+      href="/quiz"
+      class="inline-block bg-blue-600 hover:bg-blue-700 focus-visible:ring-4 focus-visible:ring-blue-300 text-white font-semibold px-10 py-4 rounded-xl shadow-xl transition-transform hover:-translate-y-1 ml-4"
+    >
+      Play Flag Quiz
+    </a>
+
+  </section>
+
+    <!--Flag of the Week -->
+     <section class="mt-10 bg-white shadow-2xl rounded-3xl p-10 md:p-14 border border-gray-100 mx-auto max-w-4xl">
+    <h2 class="text-3xl font-bold mb-8 text-center">Flag of the Week</h2>
+
+    <div class="text-center mb-6">
+      <p class="text-2xl font-semibold text-gray-900">United States of America</p>
+    </div>
+
+    <div class="flex justify-center mb-10">
+      <img 
+        src="https://flagcdn.com/us.svg" 
+        alt="Flag of the United States"
+        class="w-30 md:w-34 shadow-md rounded-lg"
+      />
+    </div>
+
+    <div class="text-gray-800 leading-relaxed space-y-4 text-lg">
+      <p>The flag of the United States is often referred to as the Stars and Stripes and has evolved alongside the nation it represents. The first official version of the flag was adopted on June 14, 1777.</p>
+
+      <p>As the nation expanded, Congress established a tradition: the number of stripes would remain 13, honoring the founding colonies, while a new star would be added for each state admitted to the Union. This rule was standardized in the Flag Act of 1818. Over time, the flag changed 27 times, reflecting the country's growth.</p>
+
+      <p>The current 50-star flag was adopted on July 4, 1960, after Hawaii became the 50th state. It is the longest-used design in U.S. history.</p>
+
+      <div class="pt-2">
+        <p class="font-semibold mb-1">Symbolism</p>
+        <ul class="list-disc list-inside space-y-1">
+          <li>Stars: Represent the states (originally 13, now 50)</li>
+          <li>Stripes: Represent the 13 original colonies</li>
+          <li>Colors: Red (valor and bravery), White (purity and innocence), Blue (vigilance, perserverance, and justice)</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+</Layout>
